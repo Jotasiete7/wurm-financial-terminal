@@ -1,0 +1,37 @@
+===================================================================
+WURM FINANCIAL TERMINAL — COMO USAR E ATUALIZAR (100% OFFLINE)
+===================================================================
+Repositório Oficial: https://github.com/Jotasiete7/wurm-financial-terminal
+
+GARANTIA DE PRIVACIDADE (ZERO ENVIO DE DADOS):
+- Este painel roda 100% localmente no seu computador.
+- O arquivo HTML inclui bloqueio nativo de rede no navegador
+  (Content-Security-Policy: connect-src 'none'), impedindo qualquer
+  conexão externa ou envio de logs.
+
+-------------------------------------------------------------------
+COMO USAR NO SEU PC (ESCOLHA UMA OPÇÃO)
+-------------------------------------------------------------------
+
+OPÇÃO 1 — DIRETO NO NAVEGADOR (NÃO PRECISA DE PYTHON NEM INSTALAR NADA)
+1. Abra o arquivo "Wurm_Financial_Terminal.html" no seu navegador
+   (Brave, Chrome, Edge, Opera, Firefox).
+2. Clique no botão [ABRIR PASTA WURM] no topo da página.
+3. Selecione a pasta "players" do seu Wurm Online, por exemplo:
+   C:\Program Files (x86)\Steam\steamapps\common\Wurm Online\gamedata\players
+   (ou selecione direto a pasta do seu personagem / pasta "logs").
+4. Pronto! O painel carrega todos os seus personagens no menu "CHAR".
+
+OPÇÃO 2 — AUTOMÁTICO COM PYTHON (1 CLIQUE)
+Se você tiver Python 3 instalado no PC:
+1. Dê dois cliques em "atualizar.bat".
+2. Ele descobre automaticamente onde sua Steam / Wurm está instalado,
+   cria cache rápido e já abre o relatório atualizado!
+
+-------------------------------------------------------------------
+COMO PEGAR AS VERSÕES MAIS NOVAS (1 CLIQUE)
+-------------------------------------------------------------------
+- Dê dois cliques em "baixar_atualizacao.bat" (baixa apenas a última
+  versão pública oficial do GitHub preservando suas notas/configs), OU
+- Baixe manualmente em:
+  https://github.com/Jotasiete7/wurm-financial-terminal/archive/refs/heads/main.zip

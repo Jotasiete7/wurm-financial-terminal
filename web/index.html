@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob:; connect-src 'none'; form-action 'none';" />
+  <title>WURM // FINANCIAL TERMINAL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" hidden></div>
+
+  <div class="terminal-shell">
+    <!-- TOP TICKER BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="ctrl-label">CHAR</span>
+        <select id="playerSelect" class="t-select ticker-select" title="Selecionar personagem"></select>
+        <button type="button" id="btnLoadFolder" class="t-btn" title="Carregar pasta 'players' ou 'logs' do Wurm direto no navegador (sem Python)">ABRIR PASTA WURM</button>
+        <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+        <span class="sep">|</span>
+        <span class="ticker-price" id="hdrBalance">—</span>
+        <span class="ticker-delta" id="hdrDelta">—</span>
+        <span class="sep" id="hdrAuxSep" hidden>|</span>
+        <span class="aux-strip" id="hdrAuxStrip" hidden>
+          <button type="button" class="aux-chip aux-marks" data-aux="marks" title="Marks (Loja / Premium) — Clique para exibir/ocultar linha discreta no gráfico">MKS <strong id="hdrAuxMarks">0</strong></button>
+          <button type="button" class="aux-chip aux-rift" data-aux="rift" title="Rift Points — Clique para exibir/ocultar linha discreta no gráfico">RIFT <strong id="hdrAuxRift">0</strong></button>
+          <button type="button" class="aux-chip aux-jackal" id="hdrChipJackal" data-aux="jackal" title="Jackal Points (Evento Sazonal) — Clique para exibir/ocultar linha discreta no gráfico">JACKAL <strong id="hdrAuxJackal">0</strong></button>
+        </span>
+        <span class="sep">|</span>
+        <span class="meta-item">EXPLICADO: <strong id="hdrExplained">—</strong></span>
+        <span class="sep">|</span>
+        <span class="meta-item">REGISTROS: <strong id="hdrCount">—</strong></span>
+      </div>
+      <div class="topbar-right">
+        <span class="meta-item" id="hdrUpdated">—</span>
+        <a href="https://github.com/Jotasiete7/wurm-financial-terminal" target="_blank" rel="noopener noreferrer" class="t-btn t-link" title="Abrir página oficial no GitHub para ver novidades ou baixar novas versões (100% offline: nenhuma conexão automática é feita)">ATUALIZAÇÕES ↗</a>
+        <button type="button" id="btnExportPng" class="t-btn" title="Baixar imagem PNG do gráfico principal">PNG</button>
+        <button type="button" id="btnExportCsv" class="t-btn" title="Exportar extrato do período em CSV">CSV</button>
+        <button type="button" id="btnTheme" class="t-btn" title="Alternar tema Escuro / Claro">TEMA: ESCURO</button>
+      </div>
+    </header>
+
+    <!-- PERIOD & INSTRUMENT CONTROL STRIP -->
+    <section class="control-strip">
+      <div class="control-row">
+        <div class="control-group">
+          <span class="ctrl-label">ANO</span>
+          <div class="btn-strip" id="yearStrip">
+            <button type="button" class="t-btn active" data-year="2026">2026</button>
+            <button type="button" class="t-btn" data-year="2025">2025</button>
+            <button type="button" class="t-btn" data-year="2024">2024</button>
+            <button type="button" class="t-btn" data-year="all">ALL</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="ctrl-label">JANELA</span>
+          <div class="btn-strip" id="presetStrip">
+            <button type="button" class="t-btn" data-preset="1D">1D</button>
+            <button type="button" class="t-btn" data-preset="7D">7D</button>
+            <button type="button" class="t-btn" data-preset="30D">30D</button>
+            <button type="button" class="t-btn" data-preset="MTD">MTD</button>
+            <button type="button" class="t-btn" data-preset="QTD">QTD</button>
+            <button type="button" class="t-btn" data-preset="YTD">YTD</button>
+            <button type="button" class="t-btn active" data-preset="ALL">ALL</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="ctrl-label">PERÍODO</span>
+          <button type="button" id="btnShiftPrev" class="t-btn" title="Recuar janela de tempo (atalho: [ )">&lt;</button>
+          <input type="date" id="inputFrom" class="t-input" />
+          <span class="ctrl-sep">→</span>
+          <input type="date" id="inputTo" class="t-input" />
+          <button type="button" id="btnShiftNext" class="t-btn" title="Avançar janela de tempo (atalho: ] )">&gt;</button>
+          <button type="button" id="btnSingleDay" class="t-btn" title="Fixar Dia Único (Até = De)">1 DIA</button>
+        </div>
+
+        <div class="control-group">
+          <span class="ctrl-label">UNID</span>
+          <div class="btn-strip" id="unitStrip">
+            <button type="button" class="t-btn active" data-unit="g">G</button>
+            <button type="button" class="t-btn" data-unit="s">S</button>
+            <button type="button" class="t-btn" data-unit="i">IRON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-group">
+          <span class="ctrl-label">MÊS</span>
+          <div class="btn-strip" id="monthStrip">
+            <button type="button" class="t-btn" data-month="1">JAN</button>
+            <button type="button" class="t-btn" data-month="2">FEV</button>
+            <button type="button" class="t-btn" data-month="3">MAR</button>
+            <button type="button" class="t-btn" data-month="4">ABR</button>
+            <button type="button" class="t-btn" data-month="5">MAI</button>
+            <button type="button" class="t-btn" data-month="6">JUN</button>
+            <button type="button" class="t-btn" data-month="7">JUL</button>
+            <button type="button" class="t-btn" data-month="8">AGO</button>
+            <button type="button" class="t-btn" data-month="9">SET</button>
+            <button type="button" class="t-btn" data-month="10">OUT</button>
+            <button type="button" class="t-btn" data-month="11">NOV</button>
+            <button type="button" class="t-btn" data-month="12">DEZ</button>
+          </div>
+        </div>
+        <div class="period-meta" id="periodMetaText">—</div>
+      </div>
+    </section>
+
+    <!-- PRIMARY WORKSPACE: EQUITY CURVE (LEFT) + KEY/VALUE SUMMARY (RIGHT) -->
+    <section class="workspace-primary">
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <span class="panel-title">CURVA DE PATRIMÔNIO BANCÁRIO (STEP-AFTER)</span>
+          <div class="chart-header-right">
+            <span class="panel-hint">Arraste p/ zoom · Duplo-clique reseta</span>
+            <div class="btn-strip aux-chart-toggles" id="auxChartStrip" title="Sobrepor linha pontilhada discreta de moedas auxiliares">
+              <button type="button" class="t-btn aux-toggle-btn" data-aux="marks" title="Sobrepor evolução de Marks (Premium / Loja)">MKS</button>
+              <button type="button" class="t-btn aux-toggle-btn" data-aux="rift" title="Sobrepor evolução de Rift Points">RIFT</button>
+              <button type="button" class="t-btn aux-toggle-btn" id="btnChartJackal" data-aux="jackal" title="Sobrepor evolução de Jackal Points">JACKAL</button>
+            </div>
+            <button type="button" id="btnToggleChartPins" class="t-btn active" title="Mostrar ou ocultar marcos históricos (1G, 2G..., ATH, Baixa >1A) na curva">MARCOS NO GRÁFICO</button>
+          </div>
+        </div>
+        <!-- Fixed Crosshair HUD (no floating balloons) -->
+        <div class="crosshair-hud" id="equityHud">
+          <span class="hud-field"><span class="hud-k">DATA</span> <span class="hud-v" id="hudTs">—</span></span>
+          <span class="hud-field"><span class="hud-k">SALDO</span> <span class="hud-v" id="hudBal">—</span></span>
+          <span class="hud-field"><span class="hud-k">Δ</span> <span class="hud-v" id="hudDelta">—</span></span>
+          <span class="hud-field"><span class="hud-k">CATEGORIA</span> <span class="hud-v" id="hudCat">—</span></span>
+          <span class="hud-field" id="hudAuxField" hidden><span class="hud-k">AUX</span> <span class="hud-v" id="hudAuxVal">—</span></span>
+          <span class="hud-field hud-wide"><span class="hud-k">EVIDÊNCIA</span> <span class="hud-v" id="hudCtx">—</span></span>
+        </div>
+        <div class="canvas-box">
+          <canvas id="equityCanvas"></canvas>
+        </div>
+        <div class="minimap-header">
+          <span>MINIMAP / SELETOR DE JANELA (CLIQUE OU ARRASTE)</span>
+          <span id="minimapRangeLabel">—</span>
+        </div>
+        <div class="minimap-box">
+          <canvas id="minimapCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="panel summary-panel">
+        <div class="panel-header">
+          <span class="panel-title">RESUMO EXECUTIVO DO PERÍODO</span>
+          <span class="panel-hint" id="summarySpanTag">—</span>
+        </div>
+        <table class="kv-table" id="summaryTable">
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CAREER MILESTONES, GOLD LADDER & ANNUAL TURNOVER -->
+    <section class="panel milestones-panel" id="milestonesSection">
+      <div class="panel-header">
+        <div class="ms-header-left">
+          <span class="panel-title">MARCOS DE CARREIRA &amp; MOVIMENTAÇÃO ANUAL</span>
+          <span class="tag-status tag-scope" id="msScopeBadge">ESCOPO: HISTÓRICO COMPLETO</span>
+        </div>
+        <div class="ms-header-right">
+          <span class="panel-hint">Clique em qualquer recorde, Gold ou ano para focar a janela de análise</span>
+          <button type="button" id="btnToggleMilestones" class="t-btn">RECOLHER ▲</button>
+        </div>
+      </div>
+      <div class="milestones-grid" id="milestonesBody">
+        <div class="ms-col">
+          <div class="ms-subhead">
+            <span>RECORDES HISTÓRICOS</span>
+            <span class="panel-hint" id="msCareerSpan">—</span>
+          </div>
+          <div class="kpi-grid-2x2" id="careerRecordsBox"></div>
+        </div>
+        <div class="ms-col">
+          <div class="ms-subhead">
+            <span>ESCADA DE GOLD (1º, 2º, 3º...)</span>
+            <span class="panel-hint" id="msGoldCount">—</span>
+          </div>
+          <div class="ms-scroll" id="goldLadderBox"></div>
+        </div>
+        <div class="ms-col">
+          <div class="ms-subhead">
+            <span>MOVIMENTAÇÃO ANUAL (GIRO BRUTO &amp; LÍQUIDO)</span>
+            <span class="panel-hint" id="msTotalTurnover">—</span>
+          </div>
+          <div class="ms-scroll" id="annualTurnoverBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECONDARY ANALYTICS ROW (3 PANELS) -->
+    <section class="workspace-secondary">
+      <!-- Panel 1: Cashflow Bars -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title" id="flowPanelTitle">FLUXO DE CAIXA (ENTRADAS × SAÍDAS)</span>
+          <div class="btn-strip" id="flowModeStrip">
+            <button type="button" class="t-btn active" data-flow="auto">AUTO</button>
+            <button type="button" class="t-btn" data-flow="daily">DIÁRIO</button>
+            <button type="button" class="t-btn" data-flow="monthly">MENSAL</button>
+          </div>
+        </div>
+        <div class="crosshair-hud compact-hud" id="flowHud">
+          <span class="hud-field"><span class="hud-k">PERÍODO</span> <span class="hud-v" id="flowHudLabel">—</span></span>
+          <span class="hud-field"><span class="hud-k">ENTRADAS</span> <span class="hud-v pos" id="flowHudIn">—</span></span>
+          <span class="hud-field"><span class="hud-k">SAÍDAS</span> <span class="hud-v neg" id="flowHudOut">—</span></span>
+          <span class="hud-field"><span class="hud-k">LÍQUIDO</span> <span class="hud-v" id="flowHudNet">—</span></span>
+        </div>
+        <div class="canvas-box-sm">
+          <canvas id="flowCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Panel 2: Category / COD Counterparties / Upkeep / Annotations -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="btn-strip" id="breakdownTabs">
+            <button type="button" class="t-btn active" data-tab="cat">CATEGORIAS</button>
+            <button type="button" class="t-btn" data-tab="cod">CLIENTES COD</button>
+            <button type="button" class="t-btn" data-tab="upkeep">UPKEEP DEEDS</button>
+            <button type="button" class="t-btn" data-tab="notes">ANOTAÇÕES</button>
+            <button type="button" class="t-btn" data-tab="aux" title="Evolução mensal e registros de Marks, Rift Points e Jackal Points">MOEDAS AUX</button>
+          </div>
+        </div>
+        <div class="subpanel-body" id="breakdownBody"></div>
+      </div>
+
+      <!-- Panel 3: Daily Calendar Heatmap & Period Comparison -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="btn-strip" id="rightTabs">
+            <button type="button" class="t-btn active" data-rtab="heatmap">MAPA DIÁRIO (PNL)</button>
+            <button type="button" class="t-btn" data-rtab="compare">COMPARAR PERÍODOS</button>
+          </div>
+          <span class="panel-hint" id="heatmapHint">Clique em um dia para filtrar</span>
+        </div>
+        <div class="subpanel-body" id="rightTabBody"></div>
+      </div>
+    </section>
+
+    <!-- OPERATIONS BLOTTER (EXTRATO DENSO) -->
+    <section class="panel blotter-panel">
+      <div class="panel-header blotter-header">
+        <div>
+          <span class="panel-title">EXTRATO DE OPERAÇÕES (BLOTTER)</span>
+          <span class="panel-hint">Exibindo <strong id="blotterCount">0</strong> registros no período</span>
+        </div>
+        <div class="blotter-filters">
+          <select id="fltCategory" class="t-select">
+            <option value="ALL">CATEGORIA: TODAS</option>
+          </select>
+          <select id="fltDir" class="t-select">
+            <option value="nonzero">DIREÇÃO: COM VARIAÇÃO (≠ 0)</option>
+            <option value="all">DIREÇÃO: TODAS (INCL. 0i)</option>
+            <option value="in">SOMENTE ENTRADAS (+)</option>
+            <option value="out">SOMENTE SAÍDAS (-)</option>
+          </select>
+          <select id="fltExplained" class="t-select">
+            <option value="all">STATUS: TODOS</option>
+            <option value="yes">SOMENTE EXPLICADOS</option>
+            <option value="no">SOMENTE NÃO EXPLICADOS</option>
+          </select>
+          <select id="fltMin" class="t-select">
+            <option value="0">VALOR: QUALQUER</option>
+            <option value="1000">≥ 10c</option>
+            <option value="10000">≥ 1s</option>
+            <option value="100000">≥ 10s</option>
+            <option value="500000">≥ 50s</option>
+            <option value="1000000">≥ 1g</option>
+          </select>
+          <input type="text" id="fltSearch" class="t-input search-input" placeholder="Filtrar texto / player / data..." />
+        </div>
+      </div>
+      <div class="blotter-scroll">
+        <table class="blotter-table">
+          <thead>
+            <tr>
+              <th class="col-ts sortable" data-sort="iso">DATA / HORA ▼</th>
+              <th class="col-num sortable" data-sort="delta_iron">VARIAÇÃO (Δ)</th>
+              <th class="col-num sortable" data-sort="iron">SALDO BANCO</th>
+              <th class="col-gap sortable" data-sort="gap_sec">JANELA</th>
+              <th class="col-cat sortable" data-sort="category">CATEGORIA</th>
+              <th class="col-status">STATUS</th>
+              <th class="col-ctx">EVIDÊNCIA NO LOG / DETALHE</th>
+            </tr>
+          </thead>
+          <tbody id="blotterBody"></tbody>
+        </table>
+      </div>
+      <footer class="terminal-footer">
+        <span>PRIVACIDADE 100% OFFLINE: Processamento local no navegador c/ bloqueio nativo de rede (<code>CSP connect-src 'none'</code> — zero envio de dados). Moedas no inventário entram ao serem depositadas.</span>
+        <span>ATALHOS: [ e ] deslocam a janela · A seleciona Ano Todo</span>
+      </footer>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# ===================================================================
+# BLINDAGEM DE PRIVACIDADE — ARQUIVOS PESSOAIS / LOCAIS (NUNCA SUBIR)
+# ===================================================================
+wurm_finances_2026.html
+config.json
+annotations.json
+docs/CONTEXTO_PROJETO.md
+dist/
+pacotes/
+release_assets/
+*.zip
+*.rar
+.cache*.json
+publicar_github.bat
+
+# Python / OS / IDE
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
